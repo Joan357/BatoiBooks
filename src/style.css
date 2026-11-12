@@ -224,6 +224,28 @@ main {
   margin: 10px 0;
 }
 
+.card-actions {
+  display: flex;
+  justify-content: center;
+  gap: 6px;
+  margin-top: 16px;
+}
+
+.card-actions button {
+  min-width: 48px;
+  border: 0;
+  border-radius: 8px;
+  padding: 9px;
+  background: #fff;
+  color: #000;
+  cursor: pointer;
+}
+
+.material-icons {
+  font-size: 22px;
+  vertical-align: middle;
+}
+
 #messages {
   margin: 0 14px 14px;
 }

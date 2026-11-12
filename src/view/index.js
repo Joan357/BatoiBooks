@@ -8,8 +8,13 @@ export default class View {
     this.userSelect = document.querySelector('#userId')
     this.moduleSelect = document.querySelector('#moduleCode')
     this.messages = document.querySelector('#messages')
+    this.formTitle = document.querySelector('#form-title')
+    this.bookIdField = document.querySelector('#book-id-field')
+    this.bookIdInput = document.querySelector('#bookId')
     this.removeBookInput = document.querySelector('#remove-book-id')
     this.removeBookButton = document.querySelector('#remove-book-button')
+
+    this.bookForm.addEventListener('reset', () => this.resetBookForm())
   }
 
   renderUsers(users) {
@@ -42,8 +47,7 @@ export default class View {
     this.booksList.innerHTML = ''
 
     books.forEach((book) => {
-      const module = modules.find((item) => item.code === book.moduleCode)
-      this.renderBook(book, module)
+      this.renderBook(book, modules)
     })
   }
 
@@ -89,7 +93,16 @@ export default class View {
     price.textContent = `${Number(book.price).toFixed(2)} €`
 
     body.append(moduleTitle, publisher, pages, status, sale, comments, price)
-    card.append(imageContainer, body)
+
+    const actions = document.createElement('div')
+    actions.className = 'card-actions'
+    actions.append(
+      this.createActionButton('add_shopping_cart', 'Añadir al carrito', book.id, 'cart'),
+      this.createActionButton('edit', 'Editar libro', book.id, 'edit'),
+      this.createActionButton('delete', 'Eliminar libro', book.id, 'remove'),
+    )
+
+    card.append(imageContainer, body, actions)
     this.booksList.append(card)
 
     return card
@@ -98,6 +111,22 @@ export default class View {
   removeBook(id) {
     const card = this.booksList.querySelector(`[data-book-id="${id}"]`)
     card?.remove()
+  }
+
+  updateBook(book, modules) {
+    this.removeBook(book.id)
+    this.renderBook(book, modules)
+  }
+
+  createActionButton(icon, label, id, action) {
+    const button = document.createElement('button')
+    button.type = 'button'
+    button.dataset.action = action
+    button.dataset.bookId = id
+    button.title = label
+    button.setAttribute('aria-label', label)
+    button.innerHTML = `<span class="material-icons">${icon}</span>`
+    return button
   }
 
   showMessage(type, message) {
@@ -125,8 +154,8 @@ export default class View {
   getBookData() {
     const formData = new FormData(this.bookForm)
 
-    return {
-      userId: Number(formData.get('userId')),
+    const bookData = {
+      userId: Number(formData.get('userId')) || 2,
       moduleCode: formData.get('moduleCode'),
       publisher: formData.get('publisher').trim(),
       price: Number(formData.get('price')),
@@ -136,6 +165,12 @@ export default class View {
       comments: formData.get('comments').trim(),
       soldDate: formData.get('soldDate'),
     }
+
+    if (this.bookIdInput?.value) {
+      bookData.id = Number(this.bookIdInput.value)
+    }
+
+    return bookData
   }
 
   getBookFromForm() {
@@ -144,6 +179,35 @@ export default class View {
 
   resetForm() {
     this.bookForm.reset()
+    this.resetBookForm()
+  }
+
+  resetBookForm() {
+    if (this.formTitle) this.formTitle.textContent = 'Añadir libro'
+    if (this.bookIdField) this.bookIdField.hidden = true
+    if (this.bookIdInput) {
+      this.bookIdInput.disabled = true
+      this.bookIdInput.value = ''
+    }
+    if (this.userSelect) this.userSelect.value = '2'
+  }
+
+  editBook(book) {
+    this.formTitle.textContent = 'Editar libro'
+    this.bookIdField.hidden = false
+    this.bookIdInput.disabled = true
+    this.bookIdInput.value = book.id
+    this.userSelect.value = book.userId
+    this.moduleSelect.value = book.moduleCode
+    this.bookForm.elements.publisher.value = book.publisher
+    this.bookForm.elements.price.value = book.price
+    this.bookForm.elements.pages.value = book.pages
+    this.bookForm.elements.photo.value = book.photo
+    this.bookForm.elements.soldDate.value = book.soldDate
+    this.bookForm.elements.comments.value = book.comments
+
+    const status = this.bookForm.querySelector(`[name="status"][value="${book.status}"]`)
+    if (status) status.checked = true
   }
 
   bindSubmitBook(callback) {
@@ -154,9 +218,12 @@ export default class View {
         callback(this.getBookData())
       }
     })
+
   }
 
   bindRemoveBook(callback) {
+    if (!this.removeBookButton || !this.removeBookInput) return
+
     this.removeBookButton.addEventListener('click', () => {
       const id = Number(this.removeBookInput.value)
 
@@ -166,6 +233,19 @@ export default class View {
       }
 
       callback(id)
+    })
+  }
+
+  bindBookActions({ addToCart, editBook, removeBook }) {
+    this.booksList.addEventListener('click', (event) => {
+      const button = event.target.closest('button[data-action]')
+      if (!button) return
+
+      const id = Number(button.dataset.bookId)
+      const action = button.dataset.action
+      if (action === 'cart') addToCart(id)
+      if (action === 'edit') editBook(id)
+      if (action === 'remove') removeBook(id)
     })
   }
 

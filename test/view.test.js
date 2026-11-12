@@ -45,6 +45,8 @@ beforeEach(() => {
       </form>
     </div>
     <div id="about"></div>
+    <h2 id="form-title">Añadir libro</h2>
+    <div id="book-id-field" hidden><input id="bookId" name="id" disabled></div>
   `
 })
 
@@ -198,5 +200,43 @@ describe('View', () => {
     document.querySelector('#remove-book-id').value = '6'
     document.querySelector('#remove-book-button').click()
     expect(callback).toHaveBeenCalledWith(6)
+  })
+
+  test('editar un libro rellena el formulario y reset vuelve al modo añadir', () => {
+    const view = new View()
+    view.renderUsers(users)
+    view.renderModules(modules)
+    view.editBook(book)
+
+    expect(document.querySelector('#form-title').textContent).toBe('Editar libro')
+    expect(document.querySelector('#book-id-field').hidden).toBe(false)
+    expect(document.querySelector('#bookId').value).toBe('6')
+    expect(document.querySelector('#publisher').value).toBe('McGraw-Hill')
+    expect(document.querySelector('[name="status"]:checked').value).toBe('new')
+
+    view.bookForm.reset()
+    expect(document.querySelector('#form-title').textContent).toBe('Añadir libro')
+    expect(document.querySelector('#book-id-field').hidden).toBe(true)
+  })
+
+  test('los botones de cada tarjeta comunican su acción y su ID', () => {
+    const view = new View()
+    const actions = []
+    view.renderBooks([book], modules)
+    view.bindBookActions({
+      addToCart: (id) => actions.push(['cart', id]),
+      editBook: (id) => actions.push(['edit', id]),
+      removeBook: (id) => actions.push(['remove', id]),
+    })
+
+    document.querySelector('[data-action="cart"]').click()
+    document.querySelector('[data-action="edit"]').click()
+    document.querySelector('[data-action="remove"]').click()
+
+    expect(actions).toEqual([
+      ['cart', 6],
+      ['edit', 6],
+      ['remove', 6],
+    ])
   })
 })

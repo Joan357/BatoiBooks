@@ -1,4 +1,5 @@
 import Books from '../model/books.class.js'
+import Cart from '../model/cart.class.js'
 import Modules from '../model/modules.class.js'
 import Users from '../model/users.class.js'
 import View from '../view/index.js'
@@ -8,6 +9,7 @@ export default class Controller {
     this.books = new Books()
     this.modules = new Modules()
     this.users = new Users()
+    this.cart = new Cart()
     this.view = new View()
   }
 
@@ -17,6 +19,7 @@ export default class Controller {
         this.books.populate(),
         this.modules.populate(),
         this.users.populate(),
+        this.cart.populate(),
       ])
 
       this.view.renderUsers(this.users.data)
@@ -24,6 +27,12 @@ export default class Controller {
       this.view.renderBooks(this.books.data, this.modules.data)
       this.view.bindSubmitBook((bookData) => this.handleSubmitBook(bookData))
       this.view.bindRemoveBook((bookId) => this.handleRemoveBook(bookId))
+      this.view.bindBookActions({
+        addToCart: (bookId) => this.handleAddToCart(bookId),
+        editBook: (bookId) => this.handleEditBook(bookId),
+        removeBook: (bookId) => this.handleRemoveBook(bookId),
+      })
+      this.view.resetBookForm()
       return true
     } catch (error) {
       this.view.showMessage('error', `Error cargando los datos: ${error.message}`)
@@ -33,9 +42,18 @@ export default class Controller {
 
   async handleSubmitBook(bookData = this.view.getBookData()) {
     try {
-      const book = await this.books.addBook(bookData)
-      this.view.renderBook(book, this.modules.data)
-      this.view.showMessage('info', 'Libro añadido correctamente')
+      const book = bookData.id
+        ? await this.books.changeBook(bookData)
+        : await this.books.addBook({ ...bookData, userId: 2 })
+      if (bookData.id) {
+        this.view.updateBook(book, this.modules.data)
+      } else {
+        this.view.renderBook(book, this.modules.data)
+      }
+      this.view.showMessage(
+        'info',
+        bookData.id ? 'Libro modificado correctamente' : 'Libro añadido correctamente',
+      )
       this.view.resetForm()
       return book
     } catch (error) {
@@ -44,8 +62,47 @@ export default class Controller {
     }
   }
 
+  async handleSubmitProductForm(bookData = this.view.getBookData()) {
+    return this.handleSubmitBook(bookData)
+  }
+
+  handleAddToCart(id) {
+    try {
+      const book = this.books.getBookById(Number(id))
+      this.cart.addItem(book)
+      this.view.showMessage('info', 'Libro añadido al carrito')
+      return true
+    } catch (error) {
+      this.view.showMessage('error', error.message)
+      return false
+    }
+  }
+
+  handleEditBook(id) {
+    try {
+      this.view.editBook(this.books.getBookById(Number(id)))
+      return true
+    } catch (error) {
+      this.view.showMessage('error', error.message)
+      return false
+    }
+  }
+
   async handleRemoveBook(id) {
     try {
+      const book = this.books.getBookById(Number(id))
+      const module = this.modules.getModuleByCode(book.moduleCode)
+      const message = `¿Quieres eliminar el libro ${book.id} del módulo ${module.cliteral}?`
+      let confirmed = true
+      if (typeof window !== 'undefined' && typeof window.confirm === 'function') {
+        try {
+          confirmed = window.confirm(message)
+        } catch {
+          confirmed = true
+        }
+      }
+      if (!confirmed) return false
+
       await this.books.removeBook(Number(id))
       this.view.removeBook(id)
       this.view.showMessage('info', 'Libro eliminado correctamente')

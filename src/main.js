@@ -20,20 +20,19 @@ function renderPage() {
         <h2>Libros</h2>
       </section>
 
-      <section id="remove">
-        <h2>Borrar libro</h2>
-        <label for="remove-book-id">Id del libro:</label>
-        <input id="remove-book-id" name="bookId" type="number" min="1" />
-        <button id="remove-book-button" type="button">Borrar</button>
-      </section>
-
       <section id="form">
-        <h2>Añadir libro</h2>
+        <h2 id="form-title">Añadir libro</h2>
         <form id="book-form">
-          <label for="userId">Usuario:</label>
-          <select id="userId" name="userId" required>
-            <option value="">-Selecciona un usuario-</option>
-          </select>
+          <div id="book-id-field" hidden>
+            <label for="bookId">Id:</label>
+            <input id="bookId" name="id" type="number" disabled />
+          </div>
+          <div hidden>
+            <label for="userId">Usuario:</label>
+            <select id="userId" name="userId">
+              <option value="2" selected>Usuario actual</option>
+            </select>
+          </div>
           <label for="moduleCode">Módulo:</label>
           <select id="moduleCode" name="moduleCode" required>
             <option value="">-Selecciona un módulo-</option>
@@ -56,7 +55,7 @@ function renderPage() {
           </fieldset>
           <label for="comments">Comentarios:</label>
           <textarea id="comments" name="comments"></textarea>
-          <button type="submit">Añadir</button>
+          <button type="submit">Guardar</button>
           <button type="reset">Reset</button>
         </form>
       </section>

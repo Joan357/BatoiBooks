@@ -28,6 +28,7 @@ afterEach(() => server.resetHandlers())
 afterAll(() => server.close())
 
 beforeEach(() => {
+  window.confirm = () => true
   books = [{
     id: 1,
     userId: 3,
@@ -140,5 +141,15 @@ describe('Controller', () => {
 
     await vi.waitFor(() => expect(document.querySelectorAll('.card')).toHaveLength(0))
     expect(controller.books.data).toHaveLength(0)
+  })
+
+  test('añade un libro al carrito y avisa si se repite', async () => {
+    const controller = new Controller()
+    await controller.init()
+
+    expect(controller.handleAddToCart(1)).toBe(true)
+    expect(controller.cart.data).toHaveLength(1)
+    expect(controller.handleAddToCart(1)).toBe(false)
+    expect(document.querySelector('.alert-error').textContent).toContain('ya está en el carrito')
   })
 })
