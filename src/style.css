@@ -184,6 +184,10 @@ main {
   padding: 0 14px 24px;
 }
 
+.hidden {
+  display: none;
+}
+
 #list {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
@@ -282,6 +286,17 @@ main {
 
 #book-form fieldset {
   border: 0;
+}
+
+.error {
+  min-height: 18px;
+  color: #b00020;
+}
+
+input:user-invalid,
+select:user-invalid,
+textarea:user-invalid {
+  border: 2px dashed #b00020;
 }
 
 footer {

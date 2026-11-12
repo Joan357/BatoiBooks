@@ -1,5 +1,6 @@
 import './style.css'
 import Controller from './controller/index.js'
+import Router from './services/router.js'
 
 function renderPage() {
   document.querySelector('#app').innerHTML = `
@@ -22,7 +23,7 @@ function renderPage() {
 
       <section id="form">
         <h2 id="form-title">Añadir libro</h2>
-        <form id="book-form">
+        <form id="book-form" novalidate>
           <div id="book-id-field" hidden>
             <label for="bookId">Id:</label>
             <input id="bookId" name="id" type="number" disabled />
@@ -37,12 +38,16 @@ function renderPage() {
           <select id="moduleCode" name="moduleCode" required>
             <option value="">-Selecciona un módulo-</option>
           </select>
+          <span class="error" data-error-for="moduleCode"></span>
           <label for="publisher">Editorial:</label>
           <input id="publisher" name="publisher" required />
+          <span class="error" data-error-for="publisher"></span>
           <label for="price">Precio:</label>
           <input id="price" name="price" type="number" step="0.01" required />
+          <span class="error" data-error-for="price"></span>
           <label for="pages">Páginas:</label>
           <input id="pages" name="pages" type="number" required />
+          <span class="error" data-error-for="pages"></span>
           <label for="photo">Foto:</label>
           <input id="photo" name="photo" type="text" />
           <label for="soldDate">Fecha de venta:</label>
@@ -53,6 +58,7 @@ function renderPage() {
             <label><input type="radio" name="status" value="good" /> Bueno</label>
             <label><input type="radio" name="status" value="bad" /> Malo</label>
           </fieldset>
+          <span class="error" data-error-for="status"></span>
           <label for="comments">Comentarios:</label>
           <textarea id="comments" name="comments"></textarea>
           <button type="submit">Guardar</button>
@@ -71,6 +77,10 @@ function renderPage() {
 
   const myController = new Controller()
   myController.init()
+
+  const router = new Router(myController.view)
+
+  router.start()
 }
 
 document.addEventListener('DOMContentLoaded', renderPage)

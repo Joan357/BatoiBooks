@@ -14,7 +14,10 @@ export default class View {
     this.removeBookInput = document.querySelector('#remove-book-id')
     this.removeBookButton = document.querySelector('#remove-book-button')
 
-    this.bookForm.addEventListener('reset', () => this.resetBookForm())
+    this.bookForm.addEventListener('reset', () => {
+      this.resetBookForm()
+      this.clearValidationErrors()
+    })
   }
 
   renderUsers(users) {
@@ -213,12 +216,35 @@ export default class View {
   bindSubmitBook(callback) {
     this.bookForm.addEventListener('submit', (event) => {
       event.preventDefault()
+      this.showErrors()
 
-      if (this.bookForm.checkValidity()) {
-        callback(this.getBookData())
-      }
+      if (!this.bookForm.checkValidity()) return
+
+      callback(this.getBookData())
     })
 
+    this.bookForm.addEventListener('input', (event) => {
+      this.showError(event.target)
+    })
+  }
+
+  showErrors() {
+    const fields = this.bookForm.querySelectorAll('input, select, textarea')
+    fields.forEach((field) => this.showError(field))
+  }
+
+  clearValidationErrors() {
+    this.bookForm.querySelectorAll('[data-error-for]').forEach((error) => {
+      error.textContent = ''
+    })
+  }
+
+  showError(field) {
+    if (!field.name || field.disabled) return
+
+    const errorName = field.type === 'radio' ? 'status' : field.name
+    const error = this.bookForm.querySelector(`[data-error-for="${errorName}"]`)
+    if (error) error.textContent = field.validationMessage
   }
 
   bindRemoveBook(callback) {
