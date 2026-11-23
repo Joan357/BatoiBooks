@@ -38,27 +38,27 @@ function renderPage() {
           <select id="moduleCode" name="moduleCode" required>
             <option value="">-Selecciona un módulo-</option>
           </select>
-          <span class="error" data-error-for="moduleCode"></span>
+          <span id="moduleCode-error" class="error"></span>
           <label for="publisher">Editorial:</label>
           <input id="publisher" name="publisher" required />
-          <span class="error" data-error-for="publisher"></span>
+          <span id="publisher-error" class="error"></span>
           <label for="price">Precio:</label>
-          <input id="price" name="price" type="number" step="0.01" required />
-          <span class="error" data-error-for="price"></span>
+          <input id="price" name="price" type="number" min="0" step="0.01" required />
+          <span id="price-error" class="error"></span>
           <label for="pages">Páginas:</label>
-          <input id="pages" name="pages" type="number" required />
-          <span class="error" data-error-for="pages"></span>
+          <input id="pages" name="pages" type="number" min="1" step="1" required />
+          <span id="pages-error" class="error"></span>
           <label for="photo">Foto:</label>
           <input id="photo" name="photo" type="text" />
           <label for="soldDate">Fecha de venta:</label>
           <input id="soldDate" name="soldDate" type="date" />
           <fieldset>
             <legend>Estado:</legend>
-            <label><input type="radio" name="status" value="new" checked /> Nuevo</label>
-            <label><input type="radio" name="status" value="good" /> Bueno</label>
-            <label><input type="radio" name="status" value="bad" /> Malo</label>
+            <label><input type="radio" name="status" value="new" required checked /> Nuevo</label>
+            <label><input type="radio" name="status" value="good" required /> Bueno</label>
+            <label><input type="radio" name="status" value="bad" required /> Malo</label>
           </fieldset>
-          <span class="error" data-error-for="status"></span>
+          <span id="status-error" class="error"></span>
           <label for="comments">Comentarios:</label>
           <textarea id="comments" name="comments"></textarea>
           <button type="submit">Guardar</button>

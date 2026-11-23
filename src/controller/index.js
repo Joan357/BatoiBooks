@@ -26,6 +26,7 @@ export default class Controller {
       this.view.renderModules(this.modules.data)
       this.view.renderBooks(this.books.data, this.modules.data)
       this.view.bindSubmitBook((bookData) => this.handleSubmitBook(bookData))
+      this.view.bindModuleChange((data) => this.handleModuleChange(data))
       this.view.bindRemoveBook((bookId) => this.handleRemoveBook(bookId))
       this.view.bindBookActions({
         addToCart: (bookId) => this.handleAddToCart(bookId),
@@ -59,6 +60,31 @@ export default class Controller {
     } catch (error) {
       this.view.showMessage('error', `Error añadiendo el libro: ${error.message}`)
       return null
+    }
+  }
+
+  async handleModuleChange({ moduleCode, bookId, version }) {
+    try {
+      const currentBook = bookId === undefined ? null : this.books.getBookById(bookId)
+      const sameBook = currentBook && currentBook.moduleCode === moduleCode
+      const exists = sameBook
+        ? false
+        : await this.books.bookExists(currentBook?.userId ?? 2, moduleCode)
+
+      if (!this.view.isCurrentModuleCheck(version)) return
+
+      if (exists) {
+        this.view.setModuleError('Ya tienes un libro de este módulo a la venta')
+      } else {
+        this.view.setModuleError('')
+      }
+    } catch (error) {
+      if (!this.view.isCurrentModuleCheck(version)) return
+
+      this.view.setModuleError('')
+      this.view.showMessage('error', `No se ha podido comprobar el módulo: ${error.message}`)
+    } finally {
+      this.view.finishModuleCheck(version)
     }
   }
 

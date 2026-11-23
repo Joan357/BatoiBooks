@@ -13,6 +13,9 @@ export default class View {
     this.bookIdInput = document.querySelector('#bookId')
     this.removeBookInput = document.querySelector('#remove-book-id')
     this.removeBookButton = document.querySelector('#remove-book-button')
+    this.submitButton = this.bookForm.querySelector('[type="submit"]')
+    this.moduleCheckPending = false
+    this.moduleCheckVersion = 0
 
     this.bookForm.addEventListener('reset', () => {
       this.resetBookForm()
@@ -161,8 +164,8 @@ export default class View {
       userId: Number(formData.get('userId')) || 2,
       moduleCode: formData.get('moduleCode'),
       publisher: formData.get('publisher').trim(),
-      price: Number(formData.get('price')),
-      pages: Number(formData.get('pages')),
+      price: this.bookForm.elements.price.valueAsNumber,
+      pages: this.bookForm.elements.pages.valueAsNumber,
       status: formData.get('status'),
       photo: formData.get('photo').trim(),
       comments: formData.get('comments').trim(),
@@ -186,6 +189,7 @@ export default class View {
   }
 
   resetBookForm() {
+    this.moduleCheckVersion += 1
     if (this.formTitle) this.formTitle.textContent = 'Añadir libro'
     if (this.bookIdField) this.bookIdField.hidden = true
     if (this.bookIdInput) {
@@ -193,9 +197,11 @@ export default class View {
       this.bookIdInput.value = ''
     }
     if (this.userSelect) this.userSelect.value = '2'
+    this.clearValidationErrors()
   }
 
   editBook(book) {
+    this.clearValidationErrors()
     this.formTitle.textContent = 'Editar libro'
     this.bookIdField.hidden = false
     this.bookIdInput.disabled = true
@@ -219,6 +225,7 @@ export default class View {
       this.showErrors()
 
       if (!this.bookForm.checkValidity()) return
+      if (this.moduleCheckPending) return
 
       callback(this.getBookData())
     })
@@ -226,25 +233,113 @@ export default class View {
     this.bookForm.addEventListener('input', (event) => {
       this.showError(event.target)
     })
+
   }
 
   showErrors() {
+    this.updatePublisherValidity()
     const fields = this.bookForm.querySelectorAll('input, select, textarea')
     fields.forEach((field) => this.showError(field))
   }
 
   clearValidationErrors() {
-    this.bookForm.querySelectorAll('[data-error-for]').forEach((error) => {
+    this.moduleCheckVersion += 1
+    this.moduleCheckPending = false
+    if (this.submitButton) this.submitButton.disabled = false
+
+    this.bookForm.querySelectorAll('.error').forEach((error) => {
       error.textContent = ''
     })
+
+    if (this.moduleSelect) this.moduleSelect.setCustomValidity('')
+    if (this.bookForm.elements.publisher) {
+      this.bookForm.elements.publisher.setCustomValidity('')
+    }
   }
 
   showError(field) {
     if (!field.name || field.disabled) return
 
     const errorName = field.type === 'radio' ? 'status' : field.name
-    const error = this.bookForm.querySelector(`[data-error-for="${errorName}"]`)
-    if (error) error.textContent = field.validationMessage
+    const error = this.bookForm.querySelector(`#${errorName}-error`)
+    if (error) error.textContent = this.getErrorMessage(field)
+  }
+
+  getErrorMessage(field) {
+    if (field.validity.customError) return field.validationMessage
+    if (field.validity.badInput) {
+      return field.name === 'price'
+        ? 'Introduce un precio válido'
+        : 'Introduce un número de páginas válido'
+    }
+    if (field.validity.valueMissing) {
+      const messages = {
+        moduleCode: 'Selecciona un módulo',
+        publisher: 'La editorial es obligatoria',
+        price: 'El precio es obligatorio',
+        pages: 'El número de páginas es obligatorio',
+        status: 'Selecciona un estado',
+      }
+      return messages[field.name]
+    }
+    if (field.validity.rangeUnderflow) {
+      return field.name === 'price'
+        ? 'El precio no puede ser negativo'
+        : 'El número de páginas debe ser al menos 1'
+    }
+    if (field.validity.stepMismatch) {
+      return field.name === 'price'
+        ? 'El precio puede tener como máximo dos decimales'
+        : 'El número de páginas debe ser entero'
+    }
+    return ''
+  }
+
+  updatePublisherValidity() {
+    const publisher = this.bookForm.elements.publisher
+
+    if (publisher.value && !publisher.value.trim()) {
+      publisher.setCustomValidity('La editorial es obligatoria')
+    } else {
+      publisher.setCustomValidity('')
+    }
+  }
+
+  setModuleError(message) {
+    this.moduleSelect.setCustomValidity(message)
+    this.showError(this.moduleSelect)
+  }
+
+  bindModuleChange(callback) {
+    this.moduleSelect.addEventListener('change', () => {
+      this.moduleCheckVersion += 1
+      const version = this.moduleCheckVersion
+      const moduleCode = this.moduleSelect.value
+
+      this.moduleSelect.setCustomValidity('')
+      this.showError(this.moduleSelect)
+      this.moduleCheckPending = Boolean(moduleCode)
+      if (this.submitButton) this.submitButton.disabled = this.moduleCheckPending
+
+      if (moduleCode) {
+        callback({
+          moduleCode,
+          bookId: this.bookIdInput?.value ? Number(this.bookIdInput.value) : undefined,
+          version,
+        })
+      }
+    })
+  }
+
+  isCurrentModuleCheck(version) {
+    return version === this.moduleCheckVersion
+  }
+
+  finishModuleCheck(version) {
+    if (!this.isCurrentModuleCheck(version)) return
+
+    this.moduleCheckPending = false
+    if (this.submitButton) this.submitButton.disabled = false
   }
 
   bindRemoveBook(callback) {

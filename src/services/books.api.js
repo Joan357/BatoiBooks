@@ -26,6 +26,10 @@ export function getDBBooks() {
   return request('/books')
 }
 
+export function getDBBooksByUserAndModule(userId, moduleCode) {
+  return request(`/books?userId=${userId}&moduleCode=${moduleCode}`)
+}
+
 export function getDBBook(bookId) {
   return request(`/books/${bookId}`)
 }

@@ -10,6 +10,13 @@ import Users from '../src/model/users.class.js'
 
 const API_URL = 'http://localhost:3000'
 const server = setupServer(
+  http.get(`${API_URL}/books`, ({ request }) => {
+    const url = new URL(request.url)
+    if (url.searchParams.get('userId') === '2' && url.searchParams.get('moduleCode') === '5021') {
+      return HttpResponse.json([{ id: 1, userId: 2, moduleCode: '5021' }])
+    }
+    return HttpResponse.json([])
+  }),
   http.get(`${API_URL}/users/:id`, ({ params }) => {
     if (params.id === '2') {
       return HttpResponse.json({ id: 2, nick: 'Ignasi', email: 'ignasi@example.com', password: '1234' })
@@ -83,6 +90,14 @@ describe('Consultas de Books', () => {
 
     expect(() => books.getBookById(99)).toThrow('Libro no encontrado')
     expect(() => books.getBookIndexById(99)).toThrow('Libro no encontrado')
+  })
+
+  test('bookExists comprueba los libros del servidor', async () => {
+    const books = new Books()
+
+    expect(await books.bookExists(2, '5021')).toBe(true)
+    expect(await books.bookExists(2, '5025')).toBe(false)
+    expect(await books.bookExists(2, '5021', 1)).toBe(false)
   })
 })
 

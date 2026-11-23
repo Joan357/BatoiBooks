@@ -52,6 +52,7 @@ beforeEach(() => {
     <div id="form"><form id="book-form">
       <select id="userId" name="userId"></select>
       <select id="moduleCode" name="moduleCode"></select>
+      <span id="moduleCode-error" class="error"></span>
       <input name="publisher"><input name="price"><input name="pages">
       <input name="status" type="radio" value="good">
       <input name="photo"><textarea name="comments"></textarea><input name="soldDate">
@@ -151,5 +152,28 @@ describe('Controller', () => {
     expect(controller.cart.data).toHaveLength(1)
     expect(controller.handleAddToCart(1)).toBe(false)
     expect(document.querySelector('.alert-error').textContent).toContain('ya está en el carrito')
+  })
+
+  test('marca el módulo como repetido al consultarlo en el servidor', async () => {
+    const controller = new Controller()
+    await controller.init()
+
+    server.use(http.get(`${API_URL}/books`, ({ request }) => {
+      const url = new URL(request.url)
+      if (url.searchParams.has('userId')) {
+        return HttpResponse.json([{ id: 8, userId: 2, moduleCode: '5021' }])
+      }
+      return HttpResponse.json(books)
+    }))
+
+    const module = document.querySelector('#moduleCode')
+    module.value = '5021'
+    module.dispatchEvent(new Event('change', { bubbles: true }))
+
+    await vi.waitFor(() => {
+      expect(module.validationMessage).toContain('Ya tienes un libro')
+    })
+
+    expect(document.querySelector('#moduleCode-error').textContent).toContain('Ya tienes un libro')
   })
 })

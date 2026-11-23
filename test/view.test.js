@@ -35,10 +35,15 @@ beforeEach(() => {
       <form id="book-form">
         <select id="userId" name="userId" required></select>
         <select id="moduleCode" name="moduleCode" required></select>
+        <span id="moduleCode-error" class="error"></span>
         <input id="publisher" name="publisher" required>
-        <input id="price" name="price" type="number" step="0.01" required>
-        <input id="pages" name="pages" type="number" required>
+        <span id="publisher-error" class="error"></span>
+        <input id="price" name="price" type="number" min="0" step="0.01" required>
+        <span id="price-error" class="error"></span>
+        <input id="pages" name="pages" type="number" min="1" step="1" required>
+        <span id="pages-error" class="error"></span>
         <input id="status-new" name="status" type="radio" value="new" required>
+        <span id="status-error" class="error"></span>
         <input id="photo" name="photo">
         <textarea id="comments" name="comments"></textarea>
         <input id="soldDate" name="soldDate" type="date">
@@ -217,6 +222,41 @@ describe('View', () => {
     view.bookForm.reset()
     expect(document.querySelector('#form-title').textContent).toBe('Añadir libro')
     expect(document.querySelector('#book-id-field').hidden).toBe(true)
+  })
+
+  test('muestra mensajes propios para los errores del formulario', () => {
+    const view = new View()
+    const callback = vi.fn()
+    view.bindSubmitBook(callback)
+
+    view.bookForm.dispatchEvent(new Event('submit', { bubbles: true, cancelable: true }))
+
+    expect(callback).not.toHaveBeenCalled()
+    expect(document.querySelector('#moduleCode-error').textContent).toBe('Selecciona un módulo')
+    expect(document.querySelector('#publisher-error').textContent).toBe('La editorial es obligatoria')
+    expect(document.querySelector('#price-error').textContent).toBe('El precio es obligatorio')
+    expect(document.querySelector('#pages-error').textContent).toBe('El número de páginas es obligatorio')
+  })
+
+  test('diferencia precio negativo y páginas no enteras', () => {
+    const view = new View()
+    view.bookForm.querySelector('#price').value = '-1'
+    view.bookForm.querySelector('#pages').value = '2.5'
+
+    view.showErrors()
+
+    expect(document.querySelector('#price-error').textContent).toContain('negativo')
+    expect(document.querySelector('#pages-error').textContent).toContain('ser entero')
+  })
+
+  test('el error personalizado del módulo se puede poner y quitar', () => {
+    const view = new View()
+
+    view.setModuleError('Ya tienes un libro repetido')
+    expect(document.querySelector('#moduleCode-error').textContent).toBe('Ya tienes un libro repetido')
+
+    view.setModuleError('')
+    expect(document.querySelector('#moduleCode-error').textContent).toBe('Selecciona un módulo')
   })
 
   test('los botones de cada tarjeta comunican su acción y su ID', () => {

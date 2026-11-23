@@ -3,6 +3,7 @@ import {
   addDBBook,
   changeDBBook,
   getDBBooks,
+  getDBBooksByUserAndModule,
   removeDBBook,
 } from '../services/books.api.js'
 
@@ -36,6 +37,12 @@ export default class Books {
     const book = new Book(savedBook)
     this.data[index] = book
     return book
+  }
+
+  async bookExists(userId, moduleCode, bookId) {
+    const books = await getDBBooksByUserAndModule(userId, moduleCode)
+
+    return books.some((book) => book.id !== bookId)
   }
 
   getBookById(id) {
