@@ -1,12 +1,26 @@
 import Book from './book.class.js'
 
+const CART_KEY = 'batoibooks-cart'
+
 export default class Cart {
   constructor() {
     this.data = []
   }
 
   populate() {
+    try {
+      const savedCart = localStorage.getItem(CART_KEY)
+      this.data = savedCart ? JSON.parse(savedCart).map((book) => new Book(book)) : []
+    } catch {
+      this.data = []
+    }
     return this.data
+  }
+
+  save() {
+    if (typeof localStorage !== 'undefined') {
+      localStorage.setItem(CART_KEY, JSON.stringify(this.data))
+    }
   }
 
   getBookById(id) {
@@ -19,6 +33,7 @@ export default class Cart {
     }
 
     this.data.push(new Book({ ...book }))
+    this.save()
   }
 
   removeItem(id) {
@@ -28,6 +43,12 @@ export default class Cart {
     }
 
     this.data.splice(index, 1)
+    this.save()
+  }
+
+  clear() {
+    this.data = []
+    this.save()
   }
 
   toString() {

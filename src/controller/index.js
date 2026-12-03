@@ -25,6 +25,7 @@ export default class Controller {
       this.view.renderUsers(this.users.data)
       this.view.renderModules(this.modules.data)
       this.view.renderBooks(this.books.data, this.modules.data)
+      this.view.renderCart(this.cart.data, this.modules.data)
       this.view.bindSubmitBook((bookData) => this.handleSubmitBook(bookData))
       this.view.bindModuleChange((data) => this.handleModuleChange(data))
       this.view.bindRemoveBook((bookId) => this.handleRemoveBook(bookId))
@@ -32,6 +33,11 @@ export default class Controller {
         addToCart: (bookId) => this.handleAddToCart(bookId),
         editBook: (bookId) => this.handleEditBook(bookId),
         removeBook: (bookId) => this.handleRemoveBook(bookId),
+      })
+      this.view.bindCartActions({
+        removeItem: (bookId) => this.handleRemoveFromCart(bookId),
+        buy: () => this.handleBuyCart(),
+        empty: () => this.handleEmptyCart(),
       })
       this.view.resetBookForm()
       return true
@@ -96,12 +102,46 @@ export default class Controller {
     try {
       const book = this.books.getBookById(Number(id))
       this.cart.addItem(book)
+      this.view.renderCart(this.cart.data, this.modules.data)
       this.view.showMessage('info', 'Libro añadido al carrito')
       return true
     } catch (error) {
       this.view.showMessage('error', error.message)
       return false
     }
+  }
+
+  handleRemoveFromCart(id) {
+    try {
+      this.cart.removeItem(id)
+      this.view.renderCart(this.cart.data, this.modules.data)
+      this.view.showMessage('info', 'Libro eliminado del carrito')
+      return true
+    } catch (error) {
+      this.view.showMessage('error', error.message)
+      return false
+    }
+  }
+
+  handleBuyCart() {
+    if (this.cart.data.length === 0) {
+      this.view.showMessage('error', 'El carrito está vacío')
+      return false
+    }
+
+    this.view.showAlert('Compra realizada correctamente')
+    this.cart.clear()
+    this.view.renderCart(this.cart.data, this.modules.data)
+    return true
+  }
+
+  handleEmptyCart() {
+    if (!this.view.confirmEmptyCart()) return false
+
+    this.cart.clear()
+    this.view.renderCart(this.cart.data, this.modules.data)
+    this.view.showMessage('info', 'Carrito vacío')
+    return true
   }
 
   handleEditBook(id) {

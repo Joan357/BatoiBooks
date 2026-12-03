@@ -10,6 +10,7 @@ function renderPage() {
       <nav>
         <a href="#list">Ver Libros</a>
         <a href="#form">Añadir Libro</a>
+        <a href="#cart">Carrito</a>
         <a href="#about">Acerca de...</a>
       </nav>
     </header>
@@ -70,6 +71,13 @@ function renderPage() {
         <h2>Acerca de...</h2>
         <p>Lorem ipsum dolor sit amet, consectetur adipisicing elit.</p>
       </section>
+
+      <div id="cart">
+        <h2>Carrito</h2>
+        <div id="cart-list"></div>
+        <button id="buy-cart" type="button">Realizar la compra</button>
+        <button id="empty-cart" type="button">Vaciar carrito</button>
+      </div>
     </main>
 
     <footer>Juan Segura - DWEC</footer>

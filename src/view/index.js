@@ -4,6 +4,10 @@ export default class View {
     this.remove = document.querySelector('#remove')
     this.form = document.querySelector('#form')
     this.about = document.querySelector('#about')
+    this.cart = document.querySelector('#cart')
+    this.cartList = document.querySelector('#cart-list')
+    this.buyCartButton = document.querySelector('#buy-cart')
+    this.emptyCartButton = document.querySelector('#empty-cart')
     this.bookForm = document.querySelector('#book-form')
     this.userSelect = document.querySelector('#userId')
     this.moduleSelect = document.querySelector('#moduleCode')
@@ -114,6 +118,51 @@ export default class View {
     return card
   }
 
+  renderCart(books, modules) {
+    if (!this.cartList) return
+
+    this.cartList.innerHTML = ''
+    books.forEach((book) => {
+      const module = modules.find((item) => item.code === book.moduleCode)
+      const card = document.createElement('article')
+      card.className = 'card'
+      card.dataset.bookId = book.id
+
+      const body = document.createElement('div')
+      body.className = 'card-body'
+
+      const image = document.createElement('img')
+      image.src = book.photo || '/logoBatoi.png'
+      image.alt = `Libro: ${book.id}`
+
+      const title = document.createElement('h3')
+      title.textContent = `${module?.cliteral || book.moduleCode} (${book.id})`
+      const publisher = document.createElement('h4')
+      publisher.textContent = book.publisher
+      const pages = document.createElement('p')
+      pages.textContent = `${book.pages} páginas`
+      const status = document.createElement('p')
+      status.textContent = `Estado: ${book.status}`
+      const sale = document.createElement('p')
+      sale.textContent = book.soldDate
+        ? `Vendido el ${this.formatDate(book.soldDate)}`
+        : 'En venta'
+      const comments = document.createElement('p')
+      comments.textContent = book.comments
+      const price = document.createElement('h4')
+      price.textContent = `${Number(book.price).toFixed(2)} €`
+
+      body.append(image, title, publisher, pages, status, sale, comments, price)
+
+      const actions = document.createElement('div')
+      actions.className = 'card-actions'
+      actions.append(this.createActionButton('delete', 'Eliminar del carrito', book.id, 'cart-remove'))
+
+      card.append(body, actions)
+      this.cartList.append(card)
+    })
+  }
+
   removeBook(id) {
     const card = this.booksList.querySelector(`[data-book-id="${id}"]`)
     card?.remove()
@@ -155,6 +204,14 @@ export default class View {
     }
 
     return alert
+  }
+
+  showAlert(message) {
+    window.alert(message)
+  }
+
+  confirmEmptyCart() {
+    return window.confirm('¿Quieres vaciar el carrito?')
   }
 
   getBookData() {
@@ -368,6 +425,18 @@ export default class View {
       if (action === 'edit') editBook(id)
       if (action === 'remove') removeBook(id)
     })
+  }
+
+  bindCartActions({ removeItem, buy, empty }) {
+    if (!this.cartList) return
+
+    this.cartList.addEventListener('click', (event) => {
+      const button = event.target.closest('button[data-action="cart-remove"]')
+      if (button) removeItem(Number(button.dataset.bookId))
+    })
+
+    this.buyCartButton?.addEventListener('click', buy)
+    this.emptyCartButton?.addEventListener('click', empty)
   }
 
   formatDate(date) {

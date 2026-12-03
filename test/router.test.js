@@ -12,12 +12,14 @@ describe('Router', () => {
       <section id="list"></section>
       <section id="form"></section>
       <section id="about"></section>
+      <div id="cart"></div>
     `
 
     pages = {
       list: document.querySelector('#list'),
       form: document.querySelector('#form'),
       about: document.querySelector('#about'),
+      cart: document.querySelector('#cart'),
     }
   })
 
@@ -62,5 +64,15 @@ describe('Router', () => {
     expect(pages.list.classList.contains('hidden')).toBe(false)
     expect(pages.form.classList.contains('hidden')).toBe(true)
     expect(pages.about.classList.contains('hidden')).toBe(true)
+  })
+
+  test('muestra la página del carrito', () => {
+    window.location.hash = '#cart'
+    const router = new Router({ resetForm: vi.fn() })
+
+    router.start()
+
+    expect(pages.cart.classList.contains('hidden')).toBe(false)
+    expect(pages.list.classList.contains('hidden')).toBe(true)
   })
 })

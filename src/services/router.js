@@ -15,10 +15,9 @@ export default class Router {
     const list = document.querySelector('#list')
     const form = document.querySelector('#form')
     const about = document.querySelector('#about')
+    const cart = document.querySelector('#cart')
 
-    list.classList.add('hidden')
-    form.classList.add('hidden')
-    about.classList.add('hidden')
+    ;[list, form, about, cart].forEach((page) => page?.classList.add('hidden'))
 
     const route = window.location.hash.substring(1)
 
@@ -27,6 +26,8 @@ export default class Router {
       this.view.resetForm()
     } else if (route === 'about') {
       about.classList.remove('hidden')
+    } else if (route === 'cart' && cart) {
+      cart.classList.remove('hidden')
     } else {
       list.classList.remove('hidden')
     }
